@@ -1,0 +1,23 @@
+# Dependencies
+node_modules
+/.next
+
+# Environment variables
+.env*.local
+
+# Production
+out/
+dist/
+
+# TypeScript
+*.tsbuildinfo
+*.tscov
+
+# Debug
+/.vercel
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
