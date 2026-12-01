@@ -66,7 +66,7 @@ export default function MemberLiveryPage() {
 
       setData({
         member,
-        agreements: agreements || [],
+        agreements: (agreements || []) as LiveryAgreement[],
         horses: horses || [],
         loading: false,
         showAddModal: false,
@@ -152,8 +152,8 @@ export default function MemberLiveryPage() {
 
   if (!data.member) return null;
 
-  const activeAgreements = data.agreements.filter(a => a.status === 'active');
-  const pastAgreements = data.agreements.filter(a => a.status !== 'active');
+  const activeAgreements = data.agreements.filter((a: LiveryAgreement) => a.status === 'active');
+  const pastAgreements = data.agreements.filter((a: LiveryAgreement) => a.status !== 'active');
   const currentAgreements = data.activeTab === 'active' ? activeAgreements : pastAgreements;
 
   return (

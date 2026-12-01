@@ -55,8 +55,8 @@ export default function MemberMatchesPage() {
 
       setData({
         member,
-        matches: matches || [],
-        registrations: registrations || [],
+        matches: (matches || []) as Match[],
+        registrations: (registrations || []) as MatchRegistration[],
         loading: false,
         activeTab: 'upcoming',
       });
@@ -138,17 +138,17 @@ export default function MemberMatchesPage() {
 
   if (!data.member) return null;
 
-  const upcomingMatches = data.matches.filter(m =>
+  const upcomingMatches = data.matches.filter((m: Match) =>
     m.status === 'upcoming' && new Date(m.date) >= new Date()
   );
-  const pastMatches = data.matches.filter(m =>
+  const pastMatches = data.matches.filter((m: Match) =>
     m.status !== 'upcoming' || new Date(m.date) < new Date()
   );
 
-  const myRegistrations = data.registrations.filter(r =>
+  const myRegistrations = data.registrations.filter((r) =>
     r.matches && ['upcoming'].includes((r.matches as Match).status)
   );
-  const pastRegistrations = data.registrations.filter(r =>
+  const pastRegistrations = data.registrations.filter((r) =>
     r.matches && ['completed', 'cancelled'].includes((r.matches as Match).status)
   );
 

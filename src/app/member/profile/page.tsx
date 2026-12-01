@@ -42,7 +42,7 @@ export default function MemberProfilePage() {
     try {
       setData(prev => ({ ...prev, loading: true }));
 
-      const member = await getCurrentUser();
+      const member = await getCurrentUser() as Member | null;
       if (!member) {
         window.location.href = '/login';
         return;

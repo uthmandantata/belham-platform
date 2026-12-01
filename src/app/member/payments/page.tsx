@@ -51,7 +51,7 @@ export default function MemberPaymentsPage() {
 
       setData({
         member,
-        payments: payments || [],
+        payments: (payments || []) as Payment[],
         loading: false,
         activeTab: 'history',
       });
@@ -159,10 +159,10 @@ export default function MemberPaymentsPage() {
   if (!data.member) return null;
 
   // Filter payments by tab
-  const membershipPayments = data.payments.filter(p =>
+  const membershipPayments = data.payments.filter((p: Payment) =>
     p.related_type === 'membership'
   );
-  const otherPayments = data.payments.filter(p =>
+  const otherPayments = data.payments.filter((p: Payment) =>
     p.related_type !== 'membership'
   );
 

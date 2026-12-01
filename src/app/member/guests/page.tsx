@@ -76,8 +76,8 @@ export default function MemberGuestsPage() {
 
       setData({
         member,
-        guests: guests || [],
-        passes: passes || [],
+        guests: (guests || []) as Guest[],
+        passes: (passes || []) as GuestPass[],
         loading: false,
         showAddModal: false,
         activeTab: 'guests',
@@ -214,10 +214,10 @@ export default function MemberGuestsPage() {
 
   // Separate upcoming and past guests
   const now = new Date();
-  const upcomingGuests = data.guests.filter(g =>
+  const upcomingGuests = data.guests.filter((g: Guest) =>
     ['pending', 'approved'].includes(g.status) && g.visit_date && (g.check_in_time ? new Date(`${g.visit_date}T${g.check_in_time}`) >= now : new Date(g.visit_date) >= now)
   );
-  const pastGuests = data.guests.filter(g =>
+  const pastGuests = data.guests.filter((g: Guest) =>
     ['completed', 'cancelled', 'rejected', 'checked_out', 'no_show'].includes(g.status) || (g.visit_date && (g.check_in_time ? new Date(`${g.visit_date}T${g.check_in_time}`) < now : new Date(g.visit_date) < now))
   );
 

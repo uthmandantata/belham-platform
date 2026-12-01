@@ -55,7 +55,7 @@ export default function MemberClubhousePage() {
 
       setData({
         member,
-        bookings: bookings || [],
+        bookings: (bookings || []) as ClubhouseBooking[],
         loading: false,
         showBookModal: false,
         activeTab: 'upcoming',
@@ -185,10 +185,10 @@ export default function MemberClubhousePage() {
   if (!data.member) return null;
 
   const now = new Date();
-  const upcomingBookings = data.bookings.filter(b =>
+  const upcomingBookings = data.bookings.filter((b: ClubhouseBooking) =>
     ['pending', 'confirmed'].includes(b.status) && new Date(`${b.event_date}T${b.event_start_time}`) >= now
   );
-  const pastBookings = data.bookings.filter(b =>
+  const pastBookings = data.bookings.filter((b: ClubhouseBooking) =>
     ['completed', 'cancelled'].includes(b.status) || new Date(`${b.event_date}T${b.event_start_time}`) < now
   );
 
