@@ -75,7 +75,7 @@ export default function AdminEventsPage() {
         return;
       }
 
-      setState(prev => ({ ...prev, events: data || [], loading: false }));
+      setState(prev => ({ ...prev, events: (data || []) as Match[], loading: false }));
     } catch (error) {
       console.error('Error loading events:', error);
       setState(prev => ({ ...prev, loading: false }));
@@ -98,8 +98,8 @@ export default function AdminEventsPage() {
         participating_teams: [],
         entry_fee_cents: formData.entry_fee_cents,
         is_public: formData.is_public,
-        status: 'upcoming',
-      });
+        status: 'upcoming' as const,
+      } as Match);
 
     if (error) {
       alert('Failed to create event: ' + error.message);
