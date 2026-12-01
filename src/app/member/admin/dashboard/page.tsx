@@ -77,7 +77,7 @@ export default function AdminDashboardPage() {
 
       setStats({
         totalMembers: members.length,
-        activeMembers: members.filter((m) => m.is_active).length,
+        activeMembers: members.filter((m: Member) => m.is_active).length,
         pendingPayments,
         totalRevenue,
         upcomingEvents: upcomingMatches.length,
