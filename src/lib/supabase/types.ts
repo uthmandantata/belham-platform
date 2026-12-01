@@ -83,12 +83,18 @@ export interface Member {
   plan_id: string | null; // FK to membership_plans
   phone: string | null;
   date_of_birth: string | null;
+  gender: string | null;
   emergency_contact_name: string | null;
   emergency_contact_phone: string | null;
+  emergency_contact_relationship: string | null;
   address: string | null;
   city: string | null;
   state: string | null;
   postal_code: string | null;
+  riding_experience: string | null;
+  preferred_discipline: string | null;
+  medical_conditions: string | null;
+  allergies: string | null;
   is_active: boolean;
   email_verified: boolean;
   phone_verified: boolean;
@@ -142,6 +148,28 @@ export interface TrainingSession {
 }
 
 // ============================================================
+// Individual Session Instances (for coach scheduling)
+// ============================================================
+
+export type SessionStatus = "scheduled" | "completed" | "cancelled" | "no_show";
+
+export interface Session {
+  id: string;
+  coach_id: string; // FK to members where role = 'Coach'
+  member_id: string | null; // FK to members (the student)
+  horse_id: string | null; // FK to horses
+  title: string;
+  description: string | null;
+  date: string; // e.g., "2026-01-15"
+  start_time: string; // e.g., "09:00"
+  end_time: string; // e.g., "10:00"
+  notes: string | null;
+  status: SessionStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+// ============================================================
 // Bookings
 // ============================================================
 
@@ -158,6 +186,7 @@ export interface Booking {
   amount_cents: number; // Amount in kobo
   created_at: string;
   updated_at: string;
+  training_sessions?: TrainingSession | null; // Joined session data
 }
 
 // ============================================================
@@ -165,6 +194,20 @@ export interface Booking {
 // ============================================================
 
 export type MatchType = "Tournament" | "Match" | "Clinic" | "Chukka" | "Friendly";
+
+export interface MatchRegistration {
+  id: string;
+  member_id: string; // FK to members
+  match_id: string; // FK to matches
+  horse_id?: string | null; // FK to horses (optional, assigned horse for the match)
+  status: "pending" | "confirmed" | "cancelled" | "waitlisted";
+  payment_status: "pending" | "paid" | "refunded";
+  amount_cents: number; // In kobo
+  created_at: string;
+  updated_at: string;
+  // Joined relations
+  matches?: Match | null;
+}
 
 export interface Match {
   id: string;
@@ -175,7 +218,10 @@ export interface Match {
   start_time: string; // e.g., "14:00"
   end_time: string; // e.g., "17:00"
   field_id: string | null; // FK to horses/fields (polo fields)
+  venue?: string; // Venue name for display
   participating_teams: string[]; // Array of team IDs or member IDs
+  current_teams?: number; // Current number of registered teams (computed from registrations)
+  max_teams?: number; // Maximum teams allowed
   entry_fee_cents: number; // In kobo, 0 for social/clinics
   is_public: boolean;
   status: "upcoming" | "live" | "completed" | "postponed";
@@ -249,7 +295,16 @@ export interface LiveryStable {
   notes: string | null;
   created_at: string;
   updated_at: string;
+  // Joined relations (from Supabase select with foreign key)
+  horses?: Horse | null;
+  // UI fields (may come from extended schema or computed)
+  stall_number?: string | null;
+  monthly_fee?: number;
+  livery_type?: 'full' | 'partial' | 'diy';
 }
+
+// Alias for backwards compatibility
+export type LiveryAgreement = LiveryStable;
 
 // ============================================================
 // Guests
@@ -272,11 +327,30 @@ export interface Guest {
   updated_at: string;
 }
 
+export interface GuestPass {
+  id: string;
+  member_id: string; // FK to members (the host)
+  guest_name: string;
+  guest_email: string | null;
+  guest_phone: string | null;
+  purpose: string;
+  visit_date: string;
+  visit_time: string;
+  duration_hours: number;
+  horse_id: string | null; // FK to horses
+  status: "active" | "expired" | "cancelled" | "checked_in" | "checked_out";
+  created_at: string;
+  updated_at: string;
+}
+
 // ============================================================
 // Payments
 // ============================================================
 
 export type PaymentMethod = "card" | "bank_transfer" | "USSD" | "cash" | "instalment";
+
+export type PaymentStatus = "pending" | "completed" | "failed" | "refunded";
+export type PaymentType = "membership" | "booking" | "match" | "livery" | "clubhouse";
 
 export interface Payment {
   id: string;
@@ -288,8 +362,11 @@ export interface Payment {
   payment_method: PaymentMethod;
   status: "pending" | "completed" | "failed" | "refunded";
   transaction_id: string | null; // External payment gateway reference
+  paystack_reference: string | null; // Paystack-specific transaction reference
+  reference: string | null; // Internal reference
   paid_at: string | null;
   description: string;
+  metadata?: Record<string, string>; // Additional payment metadata
   created_at: string;
   updated_at: string;
 }
@@ -298,7 +375,7 @@ export interface Payment {
 // Index/Lookup Types
 // ============================================================
 
-export { MembershipPlan, Member, Horse, TrainingSession, Booking, Match, Team, ClubhouseBooking, LiveryStable, Guest, Payment, MemberRole, PlanName, HorseGender, SessionDay, MatchType, PaymentMethod, BookingStatus };
+export { MembershipPlan, Member, Horse, TrainingSession, Booking, Match, Team, ClubhouseBooking, LiveryStable, Guest, GuestPass, Payment, Session, MemberRole, PlanName, HorseGender, SessionDay, MatchType, PaymentMethod, BookingStatus, SessionStatus };
 
 // ============================================================
 // Paystack Integration Types

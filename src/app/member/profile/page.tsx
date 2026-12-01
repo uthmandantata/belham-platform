@@ -197,26 +197,16 @@ export default function MemberProfilePage() {
                   {getRoleLabel(data.member.role)}
                 </span>
               </div>
-              {data.member.membership_plan && (
+              {data.member.plan_id && (
                 <div className="flex justify-between">
                   <span className="text-gray-500">Membership</span>
                   <span className="font-medium">
-                    {data.member.membership_plan.charAt(0).toUpperCase() + data.member.membership_plan.slice(1)}
+                    {data.member.plan_id.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
                   </span>
                 </div>
               )}
-              {data.member.membership_expires_at && (
-                <div className="flex justify-between">
-                  <span className="text-gray-500">Expires</span>
-                  <span className="font-medium">{formatDate(data.member.membership_expires_at)}</span>
-                </div>
-              )}
-              {data.member.member_number && (
-                <div className="flex justify-between">
-                  <span className="text-gray-500">Member #</span>
-                  <span className="font-medium font-mono">{data.member.member_number}</span>
-                </div>
-              )}
+              {/* Membership expiration would come from a joined query or payments table */}
+              {/* Member number would be a separate field if needed */}
             </div>
 
             <div className="mt-6 pt-6 border-t border-gray-100">

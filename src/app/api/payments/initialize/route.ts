@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Determine amount based on payment type
-    let amountCents = body.amountCents;
+    let amountCents = body.amountCents ?? 0;
     let description = '';
     let reference = generateReference(body.type, body.memberId);
 

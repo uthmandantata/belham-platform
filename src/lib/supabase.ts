@@ -18,6 +18,7 @@ import type {
   ClubhouseBooking,
   LiveryStable,
   Guest,
+  GuestPass,
   Payment,
   PaystackTransactionInit,
   PaystackTransactionVerify,
@@ -41,7 +42,7 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://your-projec
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'your-anon-key';
 
 // Create the base client
-const supabase = createClient<SupabaseUserExt>(supabaseUrl, supabaseAnonKey, {
+export const supabase = createClient<SupabaseUserExt>(supabaseUrl, supabaseAnonKey, {
   auth: {
     autoRefreshToken: true,
     persistSession: true,
@@ -56,7 +57,7 @@ const supabase = createClient<SupabaseUserExt>(supabaseUrl, supabaseAnonKey, {
 /**
  * Get the current authenticated user with extended profile data
  */
-async function getCurrentUser(): Promise<Member | null> {
+export async function getCurrentUser(): Promise<Member | null> {
   const { data, error } = await supabase.auth.getUser();
 
   if (error || !data.user) {
@@ -220,11 +221,20 @@ export async function updateMemberProfile(
   memberId: string,
   updates: Partial<{
     full_name: string;
-    phone: string;
-    address: string;
-    city: string;
-    state: string;
-    postal_code: string;
+    phone: string | null;
+    address: string | null;
+    city: string | null;
+    state: string | null;
+    postal_code: string | null;
+    date_of_birth: string | null;
+    gender: string | null;
+    emergency_contact_name: string | null;
+    emergency_contact_phone: string | null;
+    emergency_contact_relationship: string | null;
+    riding_experience: string | null;
+    preferred_discipline: string | null;
+    medical_conditions: string | null;
+    allergies: string | null;
   }>
 ) {
   const { error } = await supabase
@@ -605,7 +615,7 @@ export async function createLiveryStable(
 /**
  * Get includes for a livery service type
  */
-function getLiveryIncludes(serviceType: LiveryService): string[] {
+export function getLiveryIncludes(serviceType: LiveryService): string[] {
   const bases: Record<LiveryService, string[]> = {
     Full: ['feeding', 'grooming', 'turnout', 'stabling', 'admin'],
     Part: ['feeding', 'turnout', 'stabling'],
@@ -613,6 +623,27 @@ function getLiveryIncludes(serviceType: LiveryService): string[] {
     Tracing: ['admin'],
   };
   return bases[serviceType] || [];
+}
+
+/**
+ * Create a livery agreement (alias for createLiveryStable for backwards compatibility)
+ */
+export async function createLiveryAgreement(
+  memberId: string,
+  horseId: string,
+  liveryType: 'full' | 'partial' | 'diy',
+  startDate: string,
+  endDate: string,
+  monthlyFee: number,
+  stallNumber: string,
+  notes: string
+) {
+  const serviceTypeMap: Record<'full' | 'partial' | 'diy', LiveryService> = {
+    full: 'Full',
+    partial: 'Part',
+    diy: 'Box',
+  };
+  return createLiveryStable(memberId, horseId, serviceTypeMap[liveryType], monthlyFee);
 }
 
 // ============================================================
@@ -654,6 +685,45 @@ export async function addGuest(
 }
 
 /**
+ * Create a guest pass for a member
+ */
+export async function createGuestPass(
+  memberId: string,
+  passData: {
+    guest_name: string;
+    guest_email?: string;
+    guest_phone?: string;
+    purpose: string;
+    visit_date: string;
+    visit_time: string;
+    duration_hours: number;
+    horse_id?: string;
+  }
+) {
+  const { error } = await supabase
+    .from('guest_passes')
+    .insert({
+      member_id: memberId,
+      guest_name: passData.guest_name,
+      guest_email: passData.guest_email,
+      guest_phone: passData.guest_phone,
+      purpose: passData.purpose,
+      visit_date: passData.visit_date,
+      visit_time: passData.visit_time,
+      duration_hours: passData.duration_hours,
+      horse_id: passData.horse_id || null,
+      status: 'active',
+    });
+
+  if (error) {
+    console.error('Error creating guest pass:', error);
+    return { error: error.message };
+  }
+
+  return { error: null };
+}
+
+/**
  * Get guests for a member
  */
 export async function getGuestsByMember(memberId: string) {
@@ -684,6 +754,7 @@ export type {
   ClubhouseBooking,
   LiveryStable,
   Guest,
+  GuestPass,
   Payment,
   PaystackTransactionInit,
   PaystackTransactionVerify,
@@ -697,29 +768,5 @@ export type {
   LiveryService,
 };
 
-export {
-  supabase as supabaseClient,
-  signUp,
-  signIn,
-  signOut,
-  resetPassword,
-  getSession,
-  onAuthStateChange,
-  createMemberProfile,
-  updateMemberProfile,
-  getActivePlans,
-  getPlanByName,
-  purchaseMembership,
-  getSessionsByDay,
-  bookSession,
-  getUpcomingMatches,
-  registerForMatch,
-  getMatchById,
-  uploadGalleryImage,
-  getGalleryImagesByCategory,
-  createClubhouseBooking,
-  createLiveryStable,
-  getLiveryIncludes,
-  addGuest,
-  getGuestsByMember,
-};
+
+

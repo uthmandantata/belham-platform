@@ -438,7 +438,7 @@ export default function AdminSettingsPage() {
                   <label key={tmpl.key} className="flex items-center gap-4 cursor-pointer p-4 bg-gray-50 rounded-lg">
                     <input
                       type="checkbox"
-                      checked={settings[tmpl.key as keyof typeof settings]}
+                      checked={Boolean(settings[tmpl.key as keyof typeof settings])}
                       onChange={e => handleChange(tmpl.key, e.target.checked)}
                       className="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
                     />

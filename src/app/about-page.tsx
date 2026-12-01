@@ -33,7 +33,7 @@ export default function AboutPage() {
               <p className="text-gray-600 leading-relaxed">
                 Belham Equestrian Centre was founded with a vision to bring world-class polo and equestrian training to Abuja. Since our inception, we've grown from a small training facility to a premier centre featuring Olympic-standard facilities, experienced coaches, and a thriving community of riders and polo players.
               </p>
-              <ul className "mt-6 space-y-3">
+              <ul className="mt-6 space-y-3">
                 <li className="flex items-start">
                   <svg className="h-5 w-5 text-primary-500 mt-1 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12 5.25a6.75 6.75 0 1 1 0 13.5 6.75 6.75 0 0 1 0-13.5zm0 4.5a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5zm7.5 0a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5z" />

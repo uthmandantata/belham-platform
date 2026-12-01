@@ -190,7 +190,7 @@ export default function AdminPaymentsPage() {
     }
   };
 
-  const paymentTypes: PaymentType[] = ['membership', 'session', 'livery', 'guest_pass', 'event', 'merchandise', 'other'];
+  const paymentTypes: PaymentType[] = ['membership', 'booking', 'match', 'livery', 'clubhouse'];
   const statuses: PaymentStatus[] = ['pending', 'completed', 'failed', 'refunded'];
 
   if (state.loading) {
@@ -325,7 +325,7 @@ export default function AdminPaymentsPage() {
                     </td>
                     <td className="px-6 py-4">
                       <span className="px-2 py-1 text-xs font-medium bg-secondary-100 text-secondary-700 rounded-full">
-                        {payment.payment_type.replace('_', ' ')}
+                        {payment.related_type.replace('_', ' ')}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-right font-medium text-primary-900">

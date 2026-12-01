@@ -212,7 +212,7 @@ export default function MemberBookingsPage() {
                   </div>
                   <button
                     onClick={() => handleBookSession(session.id)}
-                    disabled={existingBooking || isFull}
+                    disabled={!!existingBooking || isFull}
                     className={`w-full py-2 rounded-lg font-medium transition-colors text-sm ${
                       existingBooking
                         ? 'bg-green-100 text-green-700 cursor-default'

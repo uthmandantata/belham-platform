@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { supabase, getCurrentUser } from '@/lib/supabase';
-import { Member, Session, Horse } from '@/lib/supabase/types';
+import { Member, Session, Horse, SessionStatus } from '@/lib/supabase/types';
 
 interface CoachSessionsState {
   loading: boolean;
@@ -14,13 +14,13 @@ interface CoachSessionsState {
   editingSession: (Session & { member_name?: string; horse_name?: string }) | null;
   formData: {
     title: string;
-    member_id: string;
-    horse_id: string;
+    member_id: string | null;
+    horse_id: string | null;
     date: string;
     start_time: string;
     end_time: string;
     notes: string;
-    status: string;
+    status: SessionStatus;
   };
   activeTab: 'upcoming' | 'past';
   searchQuery: string;
@@ -158,13 +158,13 @@ export default function CoachSessionsPage() {
       editingSession: null,
       formData: {
         title: '',
-        member_id: '',
-        horse_id: '',
+        member_id: null,
+        horse_id: null,
         date: new Date().toISOString().split('T')[0],
         start_time: '09:00',
         end_time: '10:00',
         notes: '',
-        status: 'scheduled',
+        status: 'scheduled' as SessionStatus,
       },
     }));
   };
@@ -509,8 +509,8 @@ export default function CoachSessionsPage() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Student *</label>
                     <select
-                      value={state.formData.member_id}
-                      onChange={e => setState(prev => ({ ...prev, formData: { ...prev.formData, member_id: e.target.value } }))}
+                      value={state.formData.member_id || ''}
+                      onChange={e => setState(prev => ({ ...prev, formData: { ...prev.formData, member_id: e.target.value || null } }))}
                       className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-secondary-500 focus:border-transparent"
                       required
                     >
@@ -523,8 +523,8 @@ export default function CoachSessionsPage() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Horse</label>
                     <select
-                      value={state.formData.horse_id}
-                      onChange={e => setState(prev => ({ ...prev, formData: { ...prev.formData, horse_id: e.target.value } }))}
+                      value={state.formData.horse_id || ''}
+                      onChange={e => setState(prev => ({ ...prev, formData: { ...prev.formData, horse_id: e.target.value || null } }))}
                       className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-secondary-500 focus:border-transparent"
                     >
                       <option value="">No horse assigned</option>
@@ -587,7 +587,7 @@ export default function CoachSessionsPage() {
                     <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
                     <select
                       value={state.formData.status}
-                      onChange={e => setState(prev => ({ ...prev, formData: { ...prev.formData, status: e.target.value } }))}
+                      onChange={e => setState(prev => ({ ...prev, formData: { ...prev.formData, status: e.target.value as SessionStatus } }))}
                       className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-secondary-500 focus:border-transparent"
                     >
                       <option value="scheduled">Scheduled</option>

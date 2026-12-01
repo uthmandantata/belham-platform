@@ -2,7 +2,15 @@
 
 import { useEffect, useState } from 'react';
 import { supabase, getCurrentUser } from '@/lib/supabase';
-import { Member, Session, Payment } from '@/lib/supabase/types';
+import { Member, TrainingSession, Payment } from '@/lib/supabase/types';
+
+interface EnrichedBooking {
+  id: string;
+  title: string;
+  booking_date: string;
+  booking_status: string;
+  horse_name?: string;
+}
 
 interface CoachMembersState {
   loading: boolean;
@@ -18,7 +26,7 @@ interface CoachMembersState {
     lastSessionDate?: string;
     totalPaid?: number;
     upcomingSessions?: number;
-    recentSessions?: (Session & { horse_name?: string })[];
+    recentSessions?: EnrichedBooking[];
     recentPayments?: Payment[];
   }) | null;
   showDetailModal: boolean;
@@ -168,18 +176,21 @@ export default function CoachMembersPage() {
       const today = new Date().toISOString().split('T')[0];
 
       const [
-        { data: recentSessions },
+        { data: recentBookings },
         { data: recentPayments },
         { count: upcomingCount },
       ] = await Promise.all([
         supabase
-          .from('sessions')
+          .from('bookings')
           .select(`
             *,
-            horses!sessions_horse_id_fkey(name)
+            training_sessions!bookings_session_id_fkey(
+              *,
+              horses!training_sessions_horse_id_fkey(name)
+            )
           `)
           .eq('member_id', student.id)
-          .order('date', { ascending: false })
+          .order('booking_date', { ascending: false })
           .limit(10),
         supabase
           .from('payments')
@@ -188,15 +199,15 @@ export default function CoachMembersPage() {
           .order('created_at', { ascending: false })
           .limit(10),
         supabase
-          .from('sessions')
+          .from('bookings')
           .select('*', { count: 'exact', head: true })
           .eq('member_id', student.id)
-          .eq('status', 'scheduled')
-          .gte('date', today),
+          .eq('status', 'confirmed')
+          .gte('booking_date', today),
       ]);
 
-      const { data: allSessions } = await supabase
-        .from('sessions')
+      const { data: allBookings } = await supabase
+        .from('bookings')
         .select('*', { count: 'exact', head: true })
         .eq('member_id', student.id);
 
@@ -210,13 +221,15 @@ export default function CoachMembersPage() {
 
       const enrichedStudent = {
         ...student,
-        sessionCount: allSessions?.length || 0,
-        lastSessionDate: recentSessions?.[0]?.date,
+        sessionCount: allBookings?.length || 0,
+        lastSessionDate: recentBookings?.[0]?.booking_date,
         totalPaid,
         upcomingSessions: upcomingCount || 0,
-        recentSessions: (recentSessions || []).map(s => ({
-          ...s,
-          horse_name: (s as any).horses?.name,
+        recentSessions: (recentBookings || []).map(b => ({
+          ...b.training_sessions,
+          booking_date: b.booking_date,
+          booking_status: b.status,
+          horse_name: (b.training_sessions as any)?.horses?.name,
         })),
         recentPayments: recentPayments || [],
       };
@@ -252,11 +265,7 @@ export default function CoachMembersPage() {
     switch (status) {
       case 'active':
         return 'bg-green-100 text-green-700';
-      case 'pending':
-        return 'bg-amber-100 text-amber-700';
-      case 'suspended':
-        return 'bg-red-100 text-red-700';
-      case 'expired':
+      case 'inactive':
         return 'bg-gray-100 text-gray-700';
       default:
         return 'bg-gray-100 text-gray-700';
@@ -366,12 +375,12 @@ export default function CoachMembersPage() {
                     </td>
                     <td className="px-6 py-4">
                       <span className="px-2 py-1 text-xs font-medium bg-secondary-100 text-secondary-700 rounded-full">
-                        {student.membership_type}
+                        {student.plan_id || '—'}
                       </span>
                     </td>
                     <td className="px-6 py-4">
-                      <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(student.status)}`}>
-                        {student.status.charAt(0).toUpperCase() + student.status.slice(1)}
+                      <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(student.is_active ? 'active' : 'inactive')}`}>
+                        {student.is_active ? 'Active' : 'Inactive'}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-center text-gray-700">{student.sessionCount || 0}</td>
@@ -511,18 +520,18 @@ export default function CoachMembersPage() {
                             <div>
                               <p className="font-medium text-gray-900">{session.title || 'Training Session'}</p>
                               <p className="text-sm text-gray-500">
-                                {formatDate(session.date)} • {session.horse_name ? `on ${session.horse_name}` : 'No horse'}
+                                {formatDate(session.booking_date)} • {session.horse_name ? `on ${session.horse_name}` : 'No horse'}
                               </p>
                             </div>
                           </div>
                           <div className="text-right">
                             <span className={`px-2 py-1 text-xs font-medium rounded-full ${
-                              session.status === 'completed' ? 'bg-green-100 text-green-700' :
-                              session.status === 'scheduled' ? 'bg-blue-100 text-blue-700' :
-                              session.status === 'cancelled' ? 'bg-red-100 text-red-700' :
+                              session.booking_status === 'completed' ? 'bg-green-100 text-green-700' :
+                              session.booking_status === 'confirmed' ? 'bg-blue-100 text-blue-700' :
+                              session.booking_status === 'cancelled' ? 'bg-red-100 text-red-700' :
                               'bg-gray-100 text-gray-700'
                             }`}>
-                              {session.status.replace('_', ' ')}
+                              {session.booking_status.replace('_', ' ')}
                             </span>
                           </div>
                         </div>

@@ -227,7 +227,7 @@ function filterNavItems(items: NavItem[], userRole: string | undefined): NavItem
 }
 
 export function MemberSidebar() {
-  const { data: session } = useSession();
+  const session = useSession();
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);

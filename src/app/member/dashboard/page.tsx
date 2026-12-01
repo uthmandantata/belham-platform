@@ -183,7 +183,7 @@ function QuickAction({ label, description, icon, href, color }: QuickActionProps
 }
 
 export default function MemberDashboardPage() {
-  const { data: session } = useSession();
+  const session = useSession();
   const userName = session?.user?.user_metadata?.full_name || 'Member';
   const userRole = session?.user?.user_metadata?.role || 'Member';
 

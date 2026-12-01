@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { supabaseBrowser as supabase, getCurrentUser, initializePayment, verifyPayment } from '@/lib/supabase-browser';
+import { supabaseBrowser as supabase, getCurrentUser } from '@/lib/supabase-browser';
 import { Member, Payment } from '@/lib/supabase/types';
-import { PLANS } from '@/lib/paystack';
+import { initializeTransaction, verifyTransaction, PLAN_PRICES } from '@/lib/paystack';
+import { SAMPLE_MEMBERSHIP_PLANS } from '@/lib/supabase/types';
 
 interface PaymentsPageData {
   member: Member | null;
@@ -63,17 +64,18 @@ export default function MemberPaymentsPage() {
   const handleMembershipRenewal = async (planId: string) => {
     if (!data.member) return;
 
-    const plan = PLANS.find(p => p.id === planId);
-    if (!plan) return;
+    const planPrice = PLAN_PRICES[planId as keyof typeof PLAN_PRICES];
+    if (!planPrice) return;
 
-    const { error, data: paymentData } = await initializePayment({
-      member_id: data.member.id,
-      amount: plan.price,
-      payment_type: 'membership_renewal',
-      reference_id: planId,
+    const { error, data: paymentData } = await initializeTransaction({
       email: data.member.email,
-      full_name: data.member.full_name,
-      phone: data.member.phone,
+      amount: planPrice,
+      reference: `belham_membership_${data.member.id}_${Date.now()}`,
+      metadata: {
+        member_id: data.member.id,
+        plan_name: planId,
+        type: 'membership_renewal',
+      },
     });
 
     if (error) {
@@ -90,14 +92,14 @@ export default function MemberPaymentsPage() {
   const handleBuyGuestPass = async () => {
     if (!data.member) return;
 
-    const { error, data: paymentData } = await initializePayment({
-      member_id: data.member.id,
-      amount: 2500000, // ₦25,000
-      payment_type: 'guest_pass',
-      reference_id: 'day_pass',
+    const { error, data: paymentData } = await initializeTransaction({
       email: data.member.email,
-      full_name: data.member.full_name,
-      phone: data.member.phone,
+      amount: 2500000, // ₦25,000
+      reference: `belham_guestpass_${data.member.id}_${Date.now()}`,
+      metadata: {
+        member_id: data.member.id,
+        type: 'guest_pass',
+      },
     });
 
     if (error) {
@@ -135,12 +137,11 @@ export default function MemberPaymentsPage() {
 
   const getTypeLabel = (type: string) => {
     const labels: Record<string, string> = {
-      membership_fee: 'Membership Fee',
-      membership_renewal: 'Membership Renewal',
-      session_booking: 'Session Booking',
-      match_registration: 'Match Registration',
-      livery_fee: 'Livery Fee',
-      clubhouse_booking: 'Clubhouse Booking',
+      membership: 'Membership',
+      booking: 'Session Booking',
+      match: 'Match Registration',
+      livery: 'Livery Fee',
+      clubhouse: 'Clubhouse Booking',
       guest_pass: 'Guest Pass',
       other: 'Other',
     };
@@ -159,10 +160,10 @@ export default function MemberPaymentsPage() {
 
   // Filter payments by tab
   const membershipPayments = data.payments.filter(p =>
-    ['membership_fee', 'membership_renewal'].includes(p.payment_type)
+    p.related_type === 'membership'
   );
   const otherPayments = data.payments.filter(p =>
-    !['membership_fee', 'membership_renewal'].includes(p.payment_type)
+    p.related_type !== 'membership'
   );
 
   const currentPayments = data.activeTab === 'history'
@@ -195,24 +196,19 @@ export default function MemberPaymentsPage() {
           <div>
             <h2 className="text-xl font-bold text-primary-900">Current Membership</h2>
             <p className="mt-1 text-gray-600">
-              {data.member.membership_plan
-                ? `${data.member.membership_plan.charAt(0).toUpperCase() + data.member.membership_plan.slice(1)} Member`
+              {data.member.plan_id
+                ? data.member.plan_id.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())
                 : 'No active membership'}
             </p>
-            {data.member.membership_expires_at && (
-              <p className="mt-1 text-sm text-gray-500">
-                Expires: {formatDate(data.member.membership_expires_at)}
-              </p>
-            )}
           </div>
           <div className="flex gap-3">
-            {PLANS.map(plan => (
+            {SAMPLE_MEMBERSHIP_PLANS.map(plan => (
               <button
                 key={plan.id}
                 onClick={() => handleMembershipRenewal(plan.id)}
                 className="bg-primary-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors"
               >
-                Renew {plan.name} ({formatCurrency(plan.price)}/yr)
+                Renew {plan.name} ({formatCurrency(plan.price_cents)}/yr)
               </button>
             ))}
           </div>
@@ -266,7 +262,7 @@ export default function MemberPaymentsPage() {
             >
               <div className="flex-1">
                 <div className="flex items-center gap-4 mb-2">
-                  <h3 className="font-bold text-primary-900">{getTypeLabel(payment.payment_type)}</h3>
+                  <h3 className="font-bold text-primary-900">{getTypeLabel(payment.related_type)}</h3>
                   <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(payment.status)}`}>
                     {payment.status.charAt(0).toUpperCase() + payment.status.slice(1)}
                   </span>
@@ -289,11 +285,11 @@ export default function MemberPaymentsPage() {
                       {payment.reference}
                     </span>
                   )}
-                  {payment.payment_type === 'session_booking' && payment.reference_id && (
-                    <span>Session: {payment.reference_id}</span>
+                  {payment.related_type === 'booking' && payment.related_id && (
+                    <span>Session: {payment.related_id}</span>
                   )}
-                  {payment.payment_type === 'match_registration' && payment.reference_id && (
-                    <span>Match: {payment.reference_id}</span>
+                  {payment.related_type === 'match' && payment.related_id && (
+                    <span>Match: {payment.related_id}</span>
                   )}
                 </div>
 
@@ -306,10 +302,10 @@ export default function MemberPaymentsPage() {
                 <div className="text-right">
                   <p className="text-sm text-gray-500">Amount</p>
                   <p className={`font-bold text-lg ${payment.status === 'completed' ? 'text-green-600' : 'text-primary-900'}`}>
-                    {formatCurrency(payment.amount)}
+                    {formatCurrency(payment.amount_cents)}
                   </p>
                 </div>
-                {payment.status === 'pending' && payment.payment_type !== 'membership_fee' && (
+                {payment.status === 'pending' && payment.related_type !== 'membership' && (
                   <button className="bg-primary-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors">
                     Complete Payment
                   </button>

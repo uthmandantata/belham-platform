@@ -153,12 +153,10 @@ export default function AdminReportsPage() {
 
       const byType: Record<PaymentType, { count: number; amount: number }> = {
         membership: { count: 0, amount: 0 },
-        session: { count: 0, amount: 0 },
+        booking: { count: 0, amount: 0 },
+        match: { count: 0, amount: 0 },
         livery: { count: 0, amount: 0 },
-        guest_pass: { count: 0, amount: 0 },
-        event: { count: 0, amount: 0 },
-        merchandise: { count: 0, amount: 0 },
-        other: { count: 0, amount: 0 },
+        clubhouse: { count: 0, amount: 0 },
       };
 
       const byStatus: Record<PaymentStatus, { count: number; amount: number }> = {
@@ -169,7 +167,7 @@ export default function AdminReportsPage() {
       };
 
       payments.forEach(p => {
-        const type = p.payment_type as PaymentType;
+        const type = p.related_type as PaymentType;
         const status = p.status as PaymentStatus;
         byType[type] = byType[type] || { count: 0, amount: 0 };
         byType[type].count++;

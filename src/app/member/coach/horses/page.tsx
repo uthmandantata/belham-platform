@@ -2,15 +2,19 @@
 
 import { useEffect, useState } from 'react';
 import { supabase, getCurrentUser } from '@/lib/supabase';
-import { Member, Horse, HorseStatus } from '@/lib/supabase/types';
+import { Member, Horse } from '@/lib/supabase/types';
+
+interface HorseWithOwner extends Horse {
+  owner_name?: string;
+}
 
 interface CoachHorsesState {
   loading: boolean;
   coach: Member | null;
-  horses: Horse[];
+  horses: HorseWithOwner[];
   students: Member[];
   showModal: boolean;
-  editingHorse: Horse | null;
+  editingHorse: HorseWithOwner | null;
   formData: {
     name: string;
     breed: string;
@@ -18,11 +22,9 @@ interface CoachHorsesState {
     color: string;
     gender: string;
     height: string;
-    owner_id: string;
-    status: HorseStatus;
+    owner_member_id: string;
+    status: "available" | "in_training" | "competing" | "retired" | "livery";
     notes: string;
-    purchase_price: string;
-    purchase_date: string;
   };
   searchQuery: string;
   statusFilter: string;
@@ -47,11 +49,9 @@ export default function CoachHorsesPage() {
       color: '',
       gender: '',
       height: '',
-      owner_id: '',
-      status: 'active',
+      owner_member_id: '',
+      status: 'available',
       notes: '',
-      purchase_price: '',
-      purchase_date: '',
     },
     searchQuery: '',
     statusFilter: '',
@@ -103,7 +103,7 @@ export default function CoachHorsesPage() {
         .from('horses')
         .select(`
           *,
-          members!horses_owner_id_fkey(full_name)
+          members!horses_owner_member_id_fkey(full_name)
         `, { count: 'exact' })
         .eq('coach_id', coach.id)
         .order('name', { ascending: true });
@@ -155,11 +155,9 @@ export default function CoachHorsesPage() {
         color: '',
         gender: '',
         height: '',
-        owner_id: '',
-        status: 'active',
+        owner_member_id: '',
+        status: 'available',
         notes: '',
-        purchase_price: '',
-        purchase_date: '',
       },
     }));
   };
@@ -175,12 +173,10 @@ export default function CoachHorsesPage() {
         age: horse.age?.toString() || '',
         color: horse.color || '',
         gender: horse.gender || '',
-        height: horse.height?.toString() || '',
-        owner_id: horse.owner_id || '',
+        height: horse.height_hands?.toString() || '',
+        owner_member_id: horse.owner_member_id || '',
         status: horse.status,
         notes: horse.notes || '',
-        purchase_price: horse.purchase_price?.toString() || '',
-        purchase_date: horse.purchase_date || '',
       },
     }));
   };
@@ -198,8 +194,7 @@ export default function CoachHorsesPage() {
       const horseData = {
         ...formData,
         age: formData.age ? parseInt(formData.age) : null,
-        height: formData.height ? parseFloat(formData.height) : null,
-        purchase_price: formData.purchase_price ? parseInt(formData.purchase_price) : null,
+        height_hands: formData.height ? parseFloat(formData.height) : null,
         coach_id: coach.id,
         updated_at: new Date().toISOString(),
       };
@@ -245,15 +240,17 @@ export default function CoachHorsesPage() {
     return `₦${(amount / 100).toLocaleString()}`;
   };
 
-  const getStatusColor = (status: HorseStatus) => {
+  const getStatusColor = (status: string) => {
     switch (status) {
-      case 'active':
+      case 'available':
         return 'bg-green-100 text-green-700';
-      case 'resting':
+      case 'in_training':
         return 'bg-blue-100 text-blue-700';
+      case 'competing':
+        return 'bg-yellow-100 text-yellow-700';
       case 'retired':
         return 'bg-gray-100 text-gray-700';
-      case 'sold':
+      case 'livery':
         return 'bg-purple-100 text-purple-700';
       default:
         return 'bg-gray-100 text-gray-700';
@@ -305,10 +302,11 @@ export default function CoachHorsesPage() {
             className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-secondary-500 focus:border-transparent"
           >
             <option value="">All Status</option>
-            <option value="active">Active</option>
-            <option value="resting">Resting</option>
+            <option value="available">Available</option>
+            <option value="in_training">In Training</option>
+            <option value="competing">Competing</option>
             <option value="retired">Retired</option>
-            <option value="sold">Sold</option>
+            <option value="livery">Livery</option>
           </select>
         </div>
         {state.searchQuery || state.statusFilter ? (
@@ -329,19 +327,11 @@ export default function CoachHorsesPage() {
               {state.horses.map((horse) => (
                 <div key={horse.id} className="border border-gray-200 rounded-xl overflow-hidden hover:shadow-lg transition-shadow">
                   <div className="aspect-square bg-gray-100 relative overflow-hidden">
-                    {horse.image_url ? (
-                      <img
-                        src={horse.image_url}
-                        alt={horse.name}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-gray-400">
-                        <svg className="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                        </svg>
-                      </div>
-                    )}
+                    <div className="w-full h-full flex items-center justify-center text-gray-400">
+                      <svg className="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                      </svg>
+                    </div>
                     <div className="absolute top-2 right-2">
                       <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(horse.status)}`}>
                         {horse.status}
@@ -358,8 +348,8 @@ export default function CoachHorsesPage() {
                         {horse.gender && <span>• {horse.gender}</span>}
                       </p>
                       <p className="flex items-center gap-1">
-                        {horse.height && <span>{horse.height} hh</span>}
-                        {horse.height && horse.owner_name && <span>•</span>}
+                        {horse.height_hands && <span>{horse.height_hands} hh</span>}
+                        {horse.height_hands && horse.owner_name && <span>•</span>}
                         {horse.owner_name && <span>Owner: {horse.owner_name}</span>}
                       </p>
                     </div>
@@ -367,7 +357,6 @@ export default function CoachHorsesPage() {
                       <p className="mt-3 text-xs text-gray-500 line-clamp-2">{horse.notes}</p>
                     )}
                     <div className="mt-4 flex items-center justify-between">
-                      <span className="text-sm font-medium text-secondary-600">{formatCurrency(horse.purchase_price)}</span>
                       <div className="flex gap-2">
                         <button
                           onClick={() => openEditModal(horse)}
@@ -523,8 +512,8 @@ export default function CoachHorsesPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Owner</label>
                   <select
-                    value={state.formData.owner_id}
-                    onChange={e => setState(prev => ({ ...prev, formData: { ...prev.formData, owner_id: e.target.value } }))}
+                    value={state.formData.owner_member_id}
+                    onChange={e => setState(prev => ({ ...prev, formData: { ...prev.formData, owner_member_id: e.target.value } }))}
                     className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-secondary-500 focus:border-transparent"
                   >
                     <option value="">Select owner (optional)</option>
@@ -534,42 +523,19 @@ export default function CoachHorsesPage() {
                   </select>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                    <select
-                      value={state.formData.status}
-                      onChange={e => setState(prev => ({ ...prev, formData: { ...prev.formData, status: e.target.value } }))}
-                      className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-secondary-500 focus:border-transparent"
-                    >
-                      <option value="active">Active</option>
-                      <option value="resting">Resting</option>
-                      <option value="retired">Retired</option>
-                      <option value="sold">Sold</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Purchase Date</label>
-                    <input
-                      type="date"
-                      value={state.formData.purchase_date}
-                      onChange={e => setState(prev => ({ ...prev, formData: { ...prev.formData, purchase_date: e.target.value } }))}
-                      className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-secondary-500 focus:border-transparent"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Purchase Price (₦)</label>
-                    <input
-                      type="number"
-                      value={state.formData.purchase_price}
-                      onChange={e => setState(prev => ({ ...prev, formData: { ...prev.formData, purchase_price: e.target.value } }))}
-                      placeholder="Amount in Naira"
-                      className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-secondary-500 focus:border-transparent"
-                    />
-                  </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                  <select
+                    value={state.formData.status}
+                    onChange={e => setState(prev => ({ ...prev, formData: { ...prev.formData, status: e.target.value as "available" | "in_training" | "competing" | "retired" | "livery" } }))}
+                    className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-secondary-500 focus:border-transparent"
+                  >
+                    <option value="available">Available</option>
+                    <option value="in_training">In Training</option>
+                    <option value="competing">Competing</option>
+                    <option value="retired">Retired</option>
+                    <option value="livery">Livery</option>
+                  </select>
                 </div>
 
                 <div>

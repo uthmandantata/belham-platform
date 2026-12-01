@@ -30,7 +30,7 @@ export default function PoloPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
             <div className="bg-white rounded-2xl p-8 hover:shadow-2xl transition-shadow">
               <h2 className="text-2xl font-bold text-primary-900 mb-6">Player Pathway</h2>
-              <ol className "list-decimal list-inside space-y-4">
+              <ol className="list-decimal list-inside space-y-4">
                 <li>
                   <h3 className="font-medium">Beginner</h3>
                   <p className="text-gray-600">

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { supabase, getCurrentUser } from '@/lib/supabase';
-import { Member, Session, Horse } from '@/lib/supabase/types';
+import { Member, TrainingSession, Horse } from '@/lib/supabase/types';
 import Link from 'next/link';
 
 interface CoachDashboardState {
@@ -14,8 +14,8 @@ interface CoachDashboardState {
     activeHorses: number;
     todaySessions: number;
   };
-  upcomingSessions: (Session & { member_name?: string; horse_name?: string })[];
-  todaySessions: (Session & { member_name?: string; horse_name?: string })[];
+  upcomingSessions: (TrainingSession & { member_name?: string; horse_name?: string })[];
+  todaySessions: (TrainingSession & { member_name?: string; horse_name?: string })[];
   recentStudents: Member[];
 }
 
@@ -62,28 +62,28 @@ export default function CoachDashboardPage() {
           .eq('role', 'Member'),
         // Upcoming sessions for this coach
         supabase
-          .from('sessions')
+          .from('training_sessions')
           .select(`
             *,
-            members!sessions_member_id_fkey(full_name),
-            horses!sessions_horse_id_fkey(name)
+            members!training_sessions_coach_id_fkey(full_name),
+            horses!training_sessions_horse_id_fkey(name)
           `)
           .eq('coach_id', member.id)
-          .eq('status', 'scheduled')
-          .gte('date', today)
-          .order('date', { ascending: true })
+          .eq('is_active', true)
+          .order('day_of_week', { ascending: true })
           .order('start_time', { ascending: true })
           .limit(10),
-        // Today's sessions
+        // Today's sessions - filter by day of week
         supabase
-          .from('sessions')
+          .from('training_sessions')
           .select(`
             *,
-            members!sessions_member_id_fkey(full_name),
-            horses!sessions_horse_id_fkey(name)
+            members!training_sessions_coach_id_fkey(full_name),
+            horses!training_sessions_horse_id_fkey(name)
           `)
           .eq('coach_id', member.id)
-          .eq('date', today)
+          .eq('is_active', true)
+          .eq('day_of_week', today)
           .order('start_time', { ascending: true }),
         // Horses assigned to this coach
         supabase
@@ -148,6 +148,10 @@ export default function CoachDashboardPage() {
 
   const getSessionStatusColor = (status: string) => {
     switch (status) {
+      case 'active':
+        return 'bg-green-100 text-green-700';
+      case 'inactive':
+        return 'bg-gray-100 text-gray-700';
       case 'scheduled':
         return 'bg-blue-100 text-blue-700';
       case 'completed':
@@ -281,8 +285,8 @@ export default function CoachDashboardPage() {
                   </div>
                   <div className="text-right">
                     <p className="font-medium text-gray-900">{formatTime(session.start_time)} – {formatTime(session.end_time)}</p>
-                    <span className={`px-2 py-1 text-xs font-medium rounded-full ${getSessionStatusColor(session.status)}`}>
-                      {session.status.replace('_', ' ')}
+                    <span className={`px-2 py-1 text-xs font-medium rounded-full ${getSessionStatusColor(session.is_active ? 'active' : 'inactive')}`}>
+                      {session.is_active ? 'Active' : 'Inactive'}
                     </span>
                   </div>
                 </div>
@@ -319,14 +323,14 @@ export default function CoachDashboardPage() {
                     <div>
                       <p className="font-medium text-gray-900">{session.title || 'Training Session'}</p>
                       <p className="text-sm text-gray-500">
-                        {session.member_name || 'Unknown'} • {formatDate(session.date)}
+                        {session.member_name || 'Unknown'} • {session.day_of_week}
                       </p>
                     </div>
                   </div>
                   <div className="text-right">
                     <p className="font-medium text-gray-900">{formatTime(session.start_time)}</p>
-                    <span className={`px-2 py-1 text-xs font-medium rounded-full ${getSessionStatusColor(session.status)}`}>
-                      {session.status.replace('_', ' ')}
+                    <span className={`px-2 py-1 text-xs font-medium rounded-full ${getSessionStatusColor(session.is_active ? 'active' : 'inactive')}`}>
+                      {session.is_active ? 'Active' : 'Inactive'}
                     </span>
                   </div>
                 </div>
@@ -373,7 +377,7 @@ export default function CoachDashboardPage() {
                       Active
                     </span>
                     <span className="text-xs text-gray-500">
-                      {student.membership_type} Member
+                      {student.plan_id ? student.plan_id.replace('_', ' ') : 'Member'}
                     </span>
                   </div>
                 </div>

@@ -70,8 +70,8 @@ export default function MemberHorsesPage() {
     e.preventDefault();
     if (!data.member) return;
 
-    const { error } = await supabase
-      .from('horses')
+    const { error } = await (supabase
+      .from('horses') as any)
       .insert({
         name: formData.name,
         breed: formData.breed,

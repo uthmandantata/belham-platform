@@ -39,13 +39,13 @@ export default function HomePage() {
             <h1 className="text-5xl md:text-6xl font-bold text-primary-900 mb-4 animate-fade-in-up">
               Welcome to Belham Equestrian Centre
             </h1>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto animate-fade-in-up" style="animation-delay: 0.2s;">
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
               Abuja's premier polo and equestrian facility. Join us for training, competition, and community.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            <div className="group bg-white rounded-2xl p-6 hover:shadow-2xl transition-shadow animate-fade-in-up" style="animation-delay: 0.4s;">
+            <div className="group bg-white rounded-2xl p-6 hover:shadow-2xl transition-shadow animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
               <div className="h-12 w-12 rounded-xl flex items-center justify-center mb-4 group-hover:bg-primary-50 transition-colors">
                 <svg className="h-6 w-6 text-primary-500" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M2 4.5C2 3.67 2.67 3 3.5 3h17c.83 0 1 .67 1 1v14c0 .83-.67 1-1 1h-2l-3 9-3-9H3.5c-.83 0-1-.67-1-1v-2l-3-9 3-9H2zM6 15.5c0-.67.55-1 1.2-.9l2.85-1.43a.5.5 0 0 1 .66-.2l1.43 2.85c.44.88 1.09 1.53 1.96 1.53s1.52-.65 1.96-1.53l1.43-2.85a.5.5 0 0 1 .2-.66l-2.85-1.43c-.65-.35-1.1-.89-1.43-1.53L6 14.11V15.5z" />
@@ -56,7 +56,7 @@ export default function HomePage() {
               <p className="text-gray-600 mt-2">Learn polo from experienced coaches. Private and group lessons available.</p>
             </div>
 
-            <div className="group bg-white rounded-2xl p-6 hover:shadow-2xl transition-shadow animate-fade-in-up" style="animation-delay: 0.5s;">
+            <div className="group bg-white rounded-2xl p-6 hover:shadow-2xl transition-shadow animate-fade-in-up" style={{ animationDelay: '0.5s' }}>
               <div className="h-12 w-12 rounded-xl flex items-center justify-center mb-4 group-hover:bg-primary-50 transition-colors">
                 <svg className="h-6 w-6 text-primary-500" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M12 3l5 5-1.41 1.41L12 12l-2.09 2.09a1 1 0 0 1-1.41-.5l2.41-2.41-1.41-1.41L12 12l-1.98-1.98a1 1 0 0 1-.5-1.41L8.59 9.59 5.96 6.96a1 1 0 0 1 0-1.41l2.12-2.12 3.86 3.86 1.41-1.41L12 12l1.78 1.78 1.41-1.41a1 1 0 0 1 1.41 0l3.79 3.79 1.41-1.41a1 1 0 0 1 0 1.41L13.41 15.41l1.98 1.98zm0-2c-5.52 0-10 4.48-10 10s4.48 10 10 10 10-4.48 10-10-4.48-10-10-10z" />
@@ -66,7 +66,7 @@ export default function HomePage() {
               <p className="text-gray-600 mt-2">Polo fields, stables, arenas, clubhouse and Belham Bistro.</p>
             </div>
 
-            <div className="group bg-white rounded-2xl p-6 hover:shadow-2xl transition-shadow animate-fade-in-up" style="animation-delay: 0.6s;">
+            <div className="group bg-white rounded-2xl p-6 hover:shadow-2xl transition-shadow animate-fade-in-up" style={{ animationDelay: '0.6s' }}>
               <div className="h-12 w-12 rounded-xl flex items-center justify-center mb-4 group-hover:bg-primary-50 transition-colors">
                 <svg className="h-6 w-6 text-primary-500" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M12 3l5 5-1.41 1.41L12 12l-2.09 2.09a1 1 0 0 1-1.41-.5l2.41-2.41-1.41-1.41L12 12l-1.98-1.98a1 1 0 0 1-.5-1.41L8.59 9.59 5.96 6.96a1 1 0 0 1 0-1.41l2.12-2.12 3.86 3.86 1.41-1.41L12 12l1.78 1.78 1.41-1.41a1 1 0 0 1 1.41 0l3.79 3.79 1.41-1.41a1 1 0 0 1 0 1.41L13.41 15.41l1.98 1.98zm0-2c-5.52 0-10 4.48-10 10s4.48 10 10 10 10-4.48 10-10-4.48-10-10-10zM12 5.25a6.75 6.75 0 1 1 0 13.5 6.75 6.75 0 0 1 0-13.5z" />

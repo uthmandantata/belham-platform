@@ -82,15 +82,16 @@ export default function MemberLiveryPage() {
     e.preventDefault();
     if (!data.member) return;
 
-    const { error } = await createLiveryAgreement(data.member.id, {
-      horse_id: formData.horse_id,
-      livery_type: formData.livery_type,
-      start_date: formData.start_date,
-      end_date: formData.end_date || null,
-      monthly_fee: parseInt(formData.monthly_fee),
-      stall_number: formData.stall_number,
-      notes: formData.notes || null,
-    });
+    const { error } = await createLiveryAgreement(
+      data.member.id,
+      formData.horse_id,
+      formData.livery_type as 'full' | 'partial' | 'diy',
+      formData.start_date,
+      formData.end_date || '',
+      parseInt(formData.monthly_fee),
+      formData.stall_number,
+      formData.notes || ''
+    );
 
     if (error) {
       alert(error);
@@ -118,7 +119,8 @@ export default function MemberLiveryPage() {
     });
   };
 
-  const formatCurrency = (amount: number) => {
+  const formatCurrency = (amount: number | undefined | null) => {
+    if (!amount) return '₦0';
     return `₦${(amount / 100).toLocaleString()}`;
   };
 
@@ -152,6 +154,7 @@ export default function MemberLiveryPage() {
 
   const activeAgreements = data.agreements.filter(a => a.status === 'active');
   const pastAgreements = data.agreements.filter(a => a.status !== 'active');
+  const currentAgreements = data.activeTab === 'active' ? activeAgreements : pastAgreements;
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-8">
@@ -203,8 +206,6 @@ export default function MemberLiveryPage() {
       </div>
 
       {/* Agreements List */}
-      const currentAgreements = data.activeTab === 'active' ? activeAgreements : pastAgreements;
-
       {currentAgreements.length > 0 ? (
         <div className="space-y-4">
           {currentAgreements.map((agreement, index) => {
@@ -221,7 +222,7 @@ export default function MemberLiveryPage() {
                       {horse?.name || 'Unknown Horse'}
                     </h3>
                     <span className="px-2 py-1 text-xs font-medium bg-secondary-100 text-secondary-700 rounded-full">
-                      {getLiveryTypeLabel(agreement.livery_type)}
+                      {getLiveryTypeLabel(agreement.service_type)}
                     </span>
                     <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(agreement.status)}`}>
                       {agreement.status.charAt(0).toUpperCase() + agreement.status.slice(1)}

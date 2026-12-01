@@ -2,12 +2,23 @@
 
 import { useEffect, useState } from 'react';
 import { supabase, getCurrentUser } from '@/lib/supabase';
-import { Member, Session, Horse } from '@/lib/supabase/types';
+import { Member, TrainingSession, Booking, Horse } from '@/lib/supabase/types';
+
+interface CoachScheduleBooking {
+  id: string;
+  booking_date: string;
+  status: string;
+  start_time: string;
+  end_time: string;
+  title: string;
+  member_name?: string;
+  horse_name?: string;
+}
 
 interface CoachScheduleState {
   loading: boolean;
   coach: Member | null;
-  sessions: (Session & { member_name?: string; horse_name?: string })[];
+  sessions: CoachScheduleBooking[];
   currentWeekStart: Date;
   weekDays: { date: Date; dayName: string; dayNumber: number; isToday: boolean }[];
 }
@@ -59,27 +70,33 @@ export default function CoachSchedulePage() {
       const weekStartStr = currentWeekStart.toISOString().split('T')[0];
 
       const { data, error } = await supabase
-        .from('sessions')
+        .from('bookings')
         .select(`
           *,
-          members!sessions_member_id_fkey(full_name),
-          horses!sessions_horse_id_fkey(name)
+          members!bookings_member_id_fkey(full_name),
+          training_sessions!bookings_session_id_fkey(
+            *,
+            horses!training_sessions_horse_id_fkey(name)
+          )
         `)
-        .eq('coach_id', coach.id)
-        .gte('date', weekStartStr)
-        .lte('date', weekEndStr)
-        .order('date', { ascending: true })
-        .order('start_time', { ascending: true });
+        .eq('training_sessions.coach_id', coach.id)
+        .gte('booking_date', weekStartStr)
+        .lte('booking_date', weekEndStr)
+        .order('booking_date', { ascending: true })
+        .order('training_sessions(start_time)', { ascending: true });
 
       if (error) {
-        console.error('Error fetching sessions:', error);
+        console.error('Error fetching bookings:', error);
         return;
       }
 
-      const sessionsWithRelations = (data || []).map(s => ({
-        ...s,
-        member_name: (s as any).members?.full_name,
-        horse_name: (s as any).horses?.name,
+      const sessionsWithRelations = (data || []).map(b => ({
+        ...b,
+        member_name: (b as any).members?.full_name,
+        horse_name: (b as any).training_sessions?.horses?.name,
+        title: (b as any).training_sessions?.title || 'Training Session',
+        start_time: (b as any).training_sessions?.start_time || '00:00',
+        end_time: (b as any).training_sessions?.end_time || '00:00',
       }));
 
       setState(prev => ({ ...prev, sessions: sessionsWithRelations, loading: false }));
@@ -111,7 +128,7 @@ export default function CoachSchedulePage() {
 
   const getSessionsForDay = (date: Date) => {
     const dateStr = date.toISOString().split('T')[0];
-    return state.sessions.filter(s => s.date === dateStr);
+    return state.sessions.filter(s => s.booking_date === dateStr);
   };
 
   const formatTime = (timeStr: string) => {
@@ -313,7 +330,7 @@ export default function CoachSchedulePage() {
                   <div className="flex items-center gap-4 sm:ml-auto">
                     <div className="text-right">
                       <p className="font-medium text-gray-900">
-                        {new Date(session.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+                        {new Date(session.booking_date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
                       </p>
                       <p className="text-sm text-gray-500">
                         {formatTime(session.start_time)} – {formatTime(session.end_time)}
