@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { supabase, getCurrentUser } from '@/lib/supabase';
-import { Member, MemberRole } from '@/lib/supabase/types';
+import { Member, MemberRole, Payment } from '@/lib/supabase/types';
 import Link from 'next/link';
 
 interface DashboardStats {
@@ -65,15 +65,15 @@ export default function AdminDashboardPage() {
 
       // Calculate stats
       const members = membersResult.data || [];
-      const payments = paymentsResult.data || [];
+      const payments = (paymentsResult.data || []) as Payment[];
       const upcomingMatches = matchesResult.data || [];
       const activeLivery = liveryResult.data || [];
 
       const totalRevenue = payments
-        .filter((p) => p.status === 'completed')
-        .reduce((sum, p) => sum + (p.amount_cents || 0), 0);
+        .filter((p: Payment) => p.status === 'completed')
+        .reduce((sum, p: Payment) => sum + (p.amount_cents || 0), 0);
 
-      const pendingPayments = payments.filter((p) => p.status === 'pending').length;
+      const pendingPayments = payments.filter((p: Payment) => p.status === 'pending').length;
 
       setStats({
         totalMembers: members.length,
