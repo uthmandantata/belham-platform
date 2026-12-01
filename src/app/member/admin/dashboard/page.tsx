@@ -57,10 +57,10 @@ export default function AdminDashboardPage() {
         matchesResult,
         liveryResult,
       ] = await Promise.all([
-        supabase.from('members').select('id, role, is_active, created_at'),
-        supabase.from('payments').select('id, amount_cents, status, created_at'),
-        supabase.from('matches').select('id, status').eq('status', 'upcoming'),
-        supabase.from('livery_stables').select('id, status').eq('status', 'active'),
+        (supabase.from('members') as any).select('id, role, is_active, created_at'),
+        (supabase.from('payments') as any).select('id, amount_cents, status, created_at'),
+        (supabase.from('matches') as any).select('id, status').eq('status', 'upcoming'),
+        (supabase.from('livery_stables') as any).select('id, status').eq('status', 'active'),
       ]);
 
       // Calculate stats
