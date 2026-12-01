@@ -30,7 +30,7 @@ import type {
   PaymentMethod,
   BookingStatus,
   LiveryService,
-} from './types';
+} from './supabase/types';
 
 // Initialize Supabase client
 // In production, these would come from environment variables:
